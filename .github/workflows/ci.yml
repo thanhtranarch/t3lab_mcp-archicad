@@ -1,0 +1,43 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Tools snapshot up to date
+        run: python -I scripts/gen_tools_snapshot.py --check
+      - name: Bridge smoke (mock Archicad JSON API + Tapir)
+        run: python -I tests/smoke_bridge.py
+      - name: Register MCP
+        run: python -I tests/test_register.py
+      - name: Package
+        run: python scripts/package.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: T3LabArchicad
+          path: dist/
+      - name: GitHub Release
+        # A push to main publishes; same version = assets replaced. T3Lab MCP Control downloads
+        # releases/latest/download/T3LabArchicad.zip (t3lab-revit-api Services/addin_installer.py).
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(python3 -c "import re;print(re.search(r'BRIDGE_VERSION = \"([^\"]+)\"', open(\"bridge/t3lab_archicad_bridge.py\").read()).group(1))")
+          tag="v$version"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" dist/T3LabArchicad.zip --clobber
+          else
+            gh release create "$tag" dist/T3LabArchicad.zip --target "$GITHUB_SHA" --title "T3LabArchicad $version" --notes "Archicad 25+ through its JSON API (Tapir add-on recommended). Installed by T3Lab MCP Control (Connect) or scripts/install.ps1."
+          fi
