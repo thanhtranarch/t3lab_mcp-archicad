@@ -4,12 +4,12 @@
 |---|---|---|
 | Bridge (MCP stdio + tools) | `bridge/t3lab_archicad_bridge.py` | Standard library only, Python 3.8+, runs with `-I`. Tools are `@tool(...)` functions calling Archicad's JSON API (`ac`) or Tapir (`tapir`). Lengths mm in tools, metres on the wire (`MM`). |
 | Archicad slot | `Slot` in the bridge | One lock file for every bridge on the PC; `archicad_busy` (`nothing_ran`) past `--queue-wait`. |
-| Agent Bar | `bridge/t3lab_agent_bar.py` | Same file in all five T3Lab MCP repos. Pause / Resume for Archicad = `%APPDATA%\T3LabArchicad\paused`. |
+| Agent Bar | `bridge/t3lab_agent_bar.py`, `bridge/t3lab_mcp_settings.py` + `tests/test_settings.py` | Same file in all five T3Lab MCP repos. Pause / Resume for Archicad = `%APPDATA%\T3LabArchicad\paused`. |
 | Mock | `tests/mock_archicad.py` | JSON API + Tapir stand-in; add the commands a new tool uses. |
 
 Rules:
 - After adding or changing a tool: `python -I scripts/gen_tools_snapshot.py`.
-- Gates (CI): `python -I scripts/gen_tools_snapshot.py --check`, `python -I tests/smoke_bridge.py`, `python -I tests/test_register.py`, `python scripts/package.py`.
+- Gates (CI): `python -I scripts/gen_tools_snapshot.py --check`, `python -I tests/smoke_bridge.py`, `python -I tests/test_register.py`, `python -I tests/test_settings.py`, `python scripts/package.py`.
 - Error codes: `archicad_busy`, `paused_by_user`, `tapir_missing`, `tier_denied`, `tool_denied`, `archicad_not_running`, `timeout`, `bridge_error`. Keep them stable.
-- Shared across the T3Lab MCPs (change together): the activity block, `bridge/t3lab_agent_bar.py`, `docs/agent-cursors-ui.md`, the CLI words, the version (1.0.0 for every T3Lab MCP).
+- Shared across the T3Lab MCPs (change together): the activity block, `bridge/t3lab_agent_bar.py`, `bridge/t3lab_mcp_settings.py` + `tests/test_settings.py`, `docs/agent-cursors-ui.md`, the CLI words, the version (1.0.0 for every T3Lab MCP).
 - Nothing here is verified inside Archicad by CI. Say "NEEDS VERIFICATION in Archicad" for behaviour you could not run.

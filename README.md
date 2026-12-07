@@ -71,11 +71,27 @@ lấy theo tài liệu Tapir và có thể khác giữa các phiên bản Tapir:
 Tuỳ chọn bridge: `--agent`, `--tier` (read / trusted / experimental), `--deny`, `--lane`, `--queue-wait`, `--audit`
 (biến môi trường `T3LABARCHICAD_*`). CLI: `status`, `tools`, `help`, `call`, `cursors`, `bar`, `connect`, `verify`.
 
+## MCP Settings
+
+Một cửa sổ nhỏ, bản gọn của MCP Control trong T3Lab Lite, giống hệt nhau ở 5 T3Lab MCP (`bridge/t3lab_mcp_settings.py`).
+Mở bằng T3Lab Agent Bar (`bridge.py bar`) (nút **Settings**), hoặc `python -I "%APPDATA%\T3LabArchicad\bridge.py" settings`.
+
+| Tab | Việc |
+|---|---|
+| **Connect** | *Connect all AI apps* · *Check* · *Remove* (chạy `bridge.py connect`, kết quả hiện ngay trong cửa sổ) · đoạn JSON `mcpServers` + *Copy* cho AI app khác |
+| **Settings** | AI được làm gì: *Read only* / *Change* / *Everything* (= `--tier` read · trusted · experimental) · tool bị chặn (`--deny`) · thời gian chờ lượt tối đa (`--queue-wait`) · audit log · Pause AI trong Archicad (file `paused`) |
+
+Lưu ở `%APPDATA%\T3LabArchicad\settings.json`, áp cho **mọi** AI app dùng Archicad từ lệnh gọi kế tiếp (không cần restart AI app).
+Cờ `--tier` / `--deny` hoặc biến `T3LABARCHICAD_*` trong config của một AI app vẫn thắng cho app đó. Không có tool MCP nào đổi
+được cài đặt này: chỉ người dùng (cửa sổ hoặc `bridge.py settings set tier=read deny=a,b queue_wait_s=60 audit=off`).
+Python nhúng (embeddable) không có tkinter: khi đó cửa sổ mở `settings.json` trong Notepad.
+
 ## Kiểm thử
 
 ```bash
 python -I tests/smoke_bridge.py
 python -I tests/test_register.py
+python -I tests/test_settings.py
 python -I scripts/gen_tools_snapshot.py --check
 ```
 

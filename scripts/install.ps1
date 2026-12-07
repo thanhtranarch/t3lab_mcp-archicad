@@ -39,6 +39,7 @@ Step "Bridge -> $data"
 New-Item -ItemType Directory -Force $data | Out-Null
 Copy-Item "$root\bridge\t3lab_archicad_bridge.py" (Join-Path $data "bridge.py") -Force
 Copy-Item "$root\bridge\t3lab_agent_bar.py" (Join-Path $data "t3lab_agent_bar.py") -Force
+Copy-Item "$root\bridge\t3lab_mcp_settings.py" (Join-Path $data "t3lab_mcp_settings.py") -Force   # bridge.py settings
 Copy-Item "$root\bridge\tools_snapshot.json" $data -Force
 Copy-Item "$root\scripts\register_mcp.py" $data -Force
 
