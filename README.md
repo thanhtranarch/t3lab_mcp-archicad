@@ -83,4 +83,4 @@ python -I scripts/gen_tools_snapshot.py --check
 
 | Version | Nội dung |
 |---|---|
-| 3.0.0 | Bản đầu: 25 tool trên JSON API + Tapir, slot dùng chung, Pause qua Agent Bar, T3Lab Agent Bar. Version theo t3lab-revit-api MCP (bridge 3.0.0). |
+| 1.0.0 | Bản đầu: 25 tool trên JSON API + Tapir, slot dùng chung, Pause qua T3Lab Agent Bar. Version chung 1.0.0 cho mọi T3Lab MCP (Revit, CAD, SketchUp, Archicad, Tekla). |
