@@ -1,0 +1,740 @@
+{
+ "tools": [
+  {
+   "name": "get_status",
+   "title": "Get status",
+   "description": "Archicad version, the open project, whether Tapir is installed, the selection count. Start here.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   },
+   "annotations": {
+    "title": "Get status",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "query_elements",
+   "title": "Query elements",
+   "description": "Elements of the project by type (Wall, Slab, Zone, Door...; omit for all) with optional property values. detail=count first on big projects.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "type": {
+      "type": "string",
+      "description": "Element type",
+      "enum": [
+       "Wall",
+       "Column",
+       "Beam",
+       "Window",
+       "Door",
+       "Object",
+       "Lamp",
+       "Slab",
+       "Roof",
+       "Mesh",
+       "Dimension",
+       "RadialDimension",
+       "LevelDimension",
+       "AngleDimension",
+       "Text",
+       "Label",
+       "Zone",
+       "Hatch",
+       "Line",
+       "PolyLine",
+       "Arc",
+       "Circle",
+       "Spline",
+       "Hotspot",
+       "CutPlane",
+       "Camera",
+       "CamSet",
+       "Group",
+       "SectElem",
+       "Drawing",
+       "Picture",
+       "Detail",
+       "Elevation",
+       "InteriorElevation",
+       "Worksheet",
+       "Hotlink",
+       "CurtainWall",
+       "CurtainWallSegment",
+       "CurtainWallFrame",
+       "CurtainWallPanel",
+       "CurtainWallJunction",
+       "CurtainWallAccessory",
+       "Shell",
+       "Skylight",
+       "Morph",
+       "ChangeMarker",
+       "Stair",
+       "Riser",
+       "Tread",
+       "StairStructure",
+       "Railing",
+       "RailingToprail",
+       "RailingHandrail",
+       "RailingRail",
+       "RailingPost",
+       "RailingInnerPost",
+       "RailingBaluster",
+       "RailingPanel",
+       "RailingSegment",
+       "RailingNode",
+       "RailingBalusterSet",
+       "RailingPattern",
+       "RailingToprailEnd",
+       "RailingHandrailEnd",
+       "RailingRailEnd",
+       "RailingToprailConnection",
+       "RailingHandrailConnection",
+       "RailingRailConnection",
+       "RailingEndFinish",
+       "BeamSegment",
+       "ColumnSegment",
+       "Opening"
+      ]
+     },
+     "properties": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Property names to read, e.g. General_ElementID, General_Height"
+     },
+     "detail": {
+      "type": "string",
+      "description": "count or rows (default)",
+      "enum": [
+       "count",
+       "rows"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Max rows (default 200)"
+     },
+     "offset": {
+      "type": "integer",
+      "description": "Skip rows"
+     }
+    }
+   },
+   "annotations": {
+    "title": "Query elements",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "get_selection",
+   "title": "Get selection",
+   "description": "The elements the user has selected (GUIDs and types). [Tapir]",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   },
+   "annotations": {
+    "title": "Get selection",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "list_properties",
+   "title": "List properties",
+   "description": "Property names (built-in and user-defined) for get / set_property_values.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "contains": {
+      "type": "string",
+      "description": "Only names containing this text"
+     }
+    }
+   },
+   "annotations": {
+    "title": "List properties",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "get_property_values",
+   "title": "Get property values",
+   "description": "Property values of elements (GUIDs) by property name.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "guids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Element GUIDs (from query_elements / get_selection)"
+     },
+     "properties": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Property names (list_properties)"
+     }
+    },
+    "required": [
+     "guids",
+     "properties"
+    ]
+   },
+   "annotations": {
+    "title": "Get property values",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "set_property_values",
+   "title": "Set property values",
+   "description": "Write property values: rows of {guid, property, value}. Values are text, numbers or true/false as the property expects.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "rows": {
+      "type": "array",
+      "items": {
+       "type": "object"
+      },
+      "description": "[{guid, property, value}, ...]"
+     }
+    },
+    "required": [
+     "rows"
+    ]
+   },
+   "annotations": {
+    "title": "Set property values",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "get_bounding_boxes",
+   "title": "Get bounding boxes",
+   "description": "3D bounding boxes of elements in mm (min / max x, y, z).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "guids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Element GUIDs (from query_elements / get_selection)"
+     }
+    },
+    "required": [
+     "guids"
+    ]
+   },
+   "annotations": {
+    "title": "Get bounding boxes",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "get_classifications",
+   "title": "Get classifications",
+   "description": "Classification systems of the project, and the classification of elements (GUIDs).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "guids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Element GUIDs (from query_elements / get_selection)"
+     }
+    }
+   },
+   "annotations": {
+    "title": "Get classifications",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "navigator_tree",
+   "title": "Navigator tree",
+   "description": "The Navigator: project map (stories, sections...), view map, layout book or publisher sets.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "tree": {
+      "type": "string",
+      "description": "Which tree (default ProjectMap)",
+      "enum": [
+       "ProjectMap",
+       "ViewMap",
+       "LayoutBook",
+       "PublisherSets"
+      ]
+     },
+     "publisher_set": {
+      "type": "string",
+      "description": "Name of the publisher set (tree=PublisherSets)"
+     }
+    }
+   },
+   "annotations": {
+    "title": "Navigator tree",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "list_stories",
+   "title": "List stories",
+   "description": "Stories: index, name, level in mm. [Tapir]",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   },
+   "annotations": {
+    "title": "List stories",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "list_hotlinks",
+   "title": "List hotlinks",
+   "description": "Hotlinked modules and the files they come from (files Archicad reads in the background). [Tapir]",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   },
+   "annotations": {
+    "title": "List hotlinks",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "select_elements",
+   "title": "Select elements",
+   "description": "Add elements to or remove them from the user's selection. [Tapir]",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "add": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Element GUIDs (from query_elements / get_selection)"
+     },
+     "remove": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Element GUIDs (from query_elements / get_selection)"
+     }
+    }
+   },
+   "annotations": {
+    "title": "Select elements",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "highlight_elements",
+   "title": "Highlight elements",
+   "description": "Show elements in a colour on screen (no model change); empty list clears. [Tapir]",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "guids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Element GUIDs (from query_elements / get_selection)"
+     },
+     "color": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      },
+      "description": "RGBA 0-255, default orange [234, 104, 12, 255]"
+     }
+    }
+   },
+   "annotations": {
+    "title": "Highlight elements",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "move_elements",
+   "title": "Move elements",
+   "description": "Move (or copy) elements by a vector in mm. [Tapir]",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "guids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Element GUIDs (from query_elements / get_selection)"
+     },
+     "vector": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "description": "[dx, dy, dz] mm"
+     },
+     "copy": {
+      "type": "boolean",
+      "description": "Copy instead of move"
+     }
+    },
+    "required": [
+     "guids",
+     "vector"
+    ]
+   },
+   "annotations": {
+    "title": "Move elements",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "delete_elements",
+   "title": "Delete elements",
+   "description": "Delete elements (GUIDs). One undo step in Archicad. [Tapir]",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "guids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Element GUIDs (from query_elements / get_selection)"
+     }
+    },
+    "required": [
+     "guids"
+    ]
+   },
+   "annotations": {
+    "title": "Delete elements",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "create_columns",
+   "title": "Create columns",
+   "description": "Columns at points [x, y, z] mm, with the default column settings. [Tapir]",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "points": {
+      "type": "array",
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       }
+      },
+      "description": "[[x, y, z], ...] mm"
+     }
+    },
+    "required": [
+     "points"
+    ]
+   },
+   "annotations": {
+    "title": "Create columns",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "create_slabs",
+   "title": "Create slabs",
+   "description": "Slabs from polygons [[x, y], ...] mm at level mm, with the default slab settings. [Tapir]",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "polygons": {
+      "type": "array",
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        }
+       }
+      },
+      "description": "Outlines: [[[x, y], ...], ...] mm"
+     },
+     "level": {
+      "type": "number",
+      "description": "Bottom level in mm (default 0)"
+     }
+    },
+    "required": [
+     "polygons"
+    ]
+   },
+   "annotations": {
+    "title": "Create slabs",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "publish_set",
+   "title": "Publish",
+   "description": "Run a publisher set (PDF, DWG, IFC... as it is set up in Archicad). Writes files. [Tapir]",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "publisher_set": {
+      "type": "string",
+      "description": "Publisher set name (navigator_tree tree=PublisherSets)"
+     },
+     "output_folder": {
+      "type": "string",
+      "description": "Override the output folder"
+     }
+    },
+    "required": [
+     "publisher_set"
+    ]
+   },
+   "annotations": {
+    "title": "Publish",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "set_classifications",
+   "title": "Set classifications",
+   "description": "Classify elements (writes or overwrites): rows of {guid, system (name, from get_classifications), item (the item id like Wall or a 2.1.3 code, or its name)}.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "rows": {
+      "type": "array",
+      "items": {
+       "type": "object"
+      },
+      "description": "[{guid, system, item}, ...]"
+     }
+    },
+    "required": [
+     "rows"
+    ]
+   },
+   "annotations": {
+    "title": "Set classifications",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "list_layers",
+   "title": "List layers",
+   "description": "Layers: name, hidden, locked, wireframe, intersection group, attribute index.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   },
+   "annotations": {
+    "title": "List layers",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "get_element_details",
+   "title": "Get element details",
+   "description": "Details of elements: type, story (floor index), layer, draw order and the type's own data (wall begin / end, height...; metres become mm). [Tapir]",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "guids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Element GUIDs (from query_elements / get_selection)"
+     }
+    },
+    "required": [
+     "guids"
+    ]
+   },
+   "annotations": {
+    "title": "Get element details",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "set_element_details",
+   "title": "Set element details",
+   "description": "Change elements' story (floor_index), layer (layer: name from list_layers) or draw order (draw_index 1-8): rows of {guid, floor_index?, layer?, draw_index?}. Overwrites what is given, keeps the rest. [Tapir]",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "rows": {
+      "type": "array",
+      "items": {
+       "type": "object"
+      },
+      "description": "[{guid, floor_index, layer, draw_index}, ...]"
+     }
+    },
+    "required": [
+     "rows"
+    ]
+   },
+   "annotations": {
+    "title": "Set element details",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "archicad_command",
+   "title": "Archicad command",
+   "description": "Run any Archicad JSON API command (API.*) or Tapir command (tapir=true) with its parameters. Prefer the dedicated tools.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "command": {
+      "type": "string",
+      "description": "e.g. API.GetElementsByType, or a Tapir command name"
+     },
+     "parameters": {
+      "type": "object",
+      "description": "Its parameters"
+     },
+     "tapir": {
+      "type": "boolean",
+      "description": "A Tapir command"
+     }
+    },
+    "required": [
+     "command"
+    ]
+   },
+   "annotations": {
+    "title": "Archicad command",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "t3lab_narrate",
+   "title": "Narrate",
+   "description": "Tell the user what you are doing: goal + tasks first, then step=N, done=true at the end. Shown on the T3Lab Agent Bar; changes nothing.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "goal": {
+      "type": "string",
+      "description": "One line"
+     },
+     "tasks": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Up to 8 short tasks"
+     },
+     "step": {
+      "type": "integer",
+      "description": "Task in progress (1-based)"
+     },
+     "done": {
+      "type": "boolean",
+      "description": "All done"
+     }
+    }
+   },
+   "annotations": {
+    "title": "Narrate",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "agent_cursors",
+   "title": "Agent Cursors",
+   "description": "The T3Lab Agent Bar for Archicad: status, on (open the bar), pause (refuse AI changes). Only the user resumes.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "action": {
+      "type": "string",
+      "description": "What to do",
+      "enum": [
+       "status",
+       "on",
+       "pause"
+      ]
+     }
+    }
+   },
+   "annotations": {
+    "title": "Agent Cursors",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   }
+  }
+ ]
+}
