@@ -847,6 +847,7 @@ def permitted(name, tier):
 
 
 def list_tools():
+    refresh_options()
     preview = preview_listed()
     with PreviewState.lock:
         PreviewState.listed = preview
