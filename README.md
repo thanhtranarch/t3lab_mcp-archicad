@@ -46,6 +46,15 @@ Tham khảo trước khi làm: [tapir-archicad-mcp](https://pypi.org/project/tap
 | `list_archicad_instances` | đọc | Các Archicad đang chạy (port, version, Tapir). |
 | `switch_archicad_instance` | ghi | Chuyển các call sau sang Archicad khác. |
 
+## Xem trước khi áp dụng (review before apply)
+
+Với **Tapir 2.2.0 trở lên**, bảy tool ghi (`set_property_values`, `set_classifications`, `set_element_details`,
+`move_elements`, `delete_elements`, `create_columns`, `create_slabs`) nhận `dry_run: true`: Archicad chạy thật rồi roll back
+(qua lệnh `ExecuteCommands` của Tapir), trả danh sách thay đổi và một `preview_token`; gọi lại với cùng tham số và token
+để áp dụng đúng thay đổi đó, **một bước Undo**, kèm kết quả kiểm tra (`verify`). `get_status` báo `capabilities: ["dry_run"]`
+khi có. Tapir cũ hơn: không quảng bá, và `dry_run` / `preview_token` bị từ chối (`dry_run_unsupported`) trước khi gửi gì
+tới Archicad. Chi tiết: `docs/review-before-apply.md`.
+
 ## Cài đặt
 
 ```powershell
@@ -75,6 +84,7 @@ Tuỳ chọn bridge: `--agent`, `--tier` (read / trusted / experimental), `--den
 
 ```bash
 python -I tests/smoke_bridge.py
+python -I tests/test_preview.py
 python -I tests/test_register.py
 python -I scripts/gen_tools_snapshot.py --check
 ```

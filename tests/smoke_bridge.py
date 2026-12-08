@@ -4,8 +4,9 @@
 
 Archicad down -> archicad_not_running; up -> status, query (types, properties, mm), selection, bounding boxes, a Tapir
 write; Tapir missing -> tapir_missing; the shared slot (a second bridge waits, then archicad_busy, nothing ran); pause
-from the Agent Bar -> paused_by_user for changes, reads still run; --tier=read; activity log + Agent Bar --dump; CLI.
-Ports 49930-49932 and a temporary APPDATA.
+from the Agent Bar -> paused_by_user for changes, reads still run; --tier=read; activity log + Agent Bar --dump; CLI;
+review before apply (docs/review-before-apply.md): refused with Tapir 1.2.0, dry_run -> preview_token -> apply with
+Tapir 2.2.0 (ExecuteCommands), stale tokens, a locked element, pause. Ports 49930-49932 and a temporary APPDATA.
 """
 import json
 import os
@@ -73,6 +74,115 @@ def mock(port, *flags):
     return p
 
 
+def undo_steps(c):
+    return body(c.call("archicad_command", {"command": "MockUndoSteps", "tapir": True}))
+
+
+def preview_tests(env, appdata):
+    """Review before apply with Tapir 2.2.0 (mock ExecuteCommands: runs, then rolls back on dryRun or a failure)."""
+    import re
+    c = Client(env)
+    c.init()
+    st = body(c.call("get_status"))
+    check("Tapir 2.2.0: get_status capabilities dry_run", st.get("capabilities") == ["dry_run"] and st["preview"]["fidelity"] == "executed"
+          and "set_property_values" in st["preview"]["tools"], st)
+    tools = {t["name"]: t for t in c.request("tools/list")["result"]["tools"]}
+    with_preview = sorted(n for n, t in tools.items() if "preview_token" in (t.get("inputSchema") or {}).get("properties", {}))
+    check("Tapir 2.2.0: the seven tools list dry_run and preview_token", with_preview == sorted(
+        ["set_property_values", "set_classifications", "set_element_details", "move_elements", "delete_elements", "create_columns", "create_slabs"])
+        and all("dry_run" in tools[n]["inputSchema"]["properties"] for n in with_preview), with_preview)
+    r = body(c.call("publish_set", {"publisher_set": "PDF", "dry_run": True}))
+    check("a tool without a preview refuses dry_run (nothing ran)", r.get("error_code") == "dry_run_unsupported" and r.get("nothing_ran"), r)
+
+    args = {"rows": [{"guid": "W-1", "property": "General_ElementID", "value": "A-101"}]}
+    undo0 = undo_steps(c)["undo"]
+    p = body(c.call("set_property_values", dict(args, dry_run=True)))
+    check("dry run: change row before -> after", p.get("dry_run") is True and p["changes"] == [
+        {"id": "W-1", "category": "Wall", "field": "General_ElementID", "before": "ID-W-1", "after": "A-101"}], p)
+    check("dry run: executed fidelity, token, can_apply, effects", p.get("preview_fidelity") == "executed" and p.get("can_apply") is True
+          and re.match(r"^pv1:[0-9a-f]{64}$", p.get("preview_token") or "") and p["effects"] == {"created": 0, "modified": 1, "deleted": 0}
+          and p.get("undo_name") == "T3Lab: Set property values", p)
+    v = body(c.call("get_property_values", {"guids": ["W-1"], "properties": ["General_ElementID"]}))
+    check("dry run: nothing changed, no undo step", v["rows"][0]["General_ElementID"] == "ID-W-1" and undo_steps(c)["undo"] == undo0, v)
+    a = body(c.call("set_property_values", dict(args, preview_token=p["preview_token"])))
+    check("apply: applied_preview, verify verified, undo name", a.get("applied_preview") is True and a["verify"]["outcome"] == "verified"
+          and a["verify"]["checked"] == 1 and a.get("set") == 1 and a.get("undo_name") == "T3Lab: Set property values", a)
+    v = body(c.call("get_property_values", {"guids": ["W-1"], "properties": ["General_ElementID"]}))
+    check("apply: the value landed, as one undo step", v["rows"][0]["General_ElementID"] == "A-101" and undo_steps(c)["undo"] == undo0 + 1, v)
+    r = body(c.call("set_property_values", dict(args, preview_token=p["preview_token"])))
+    check("token is single use: stale_preview already_used", r.get("error_code") == "stale_preview" and r.get("reason") == "already_used" and r.get("nothing_ran"), r)
+
+    p = body(c.call("set_property_values", dict(args, dry_run=True)))
+    other = {"rows": [{"guid": "W-1", "property": "General_ElementID", "value": "A-999"}]}
+    r = body(c.call("set_property_values", dict(other, preview_token=p["preview_token"])))
+    check("other arguments: stale_preview arguments_changed", r.get("reason") == "arguments_changed", r)
+    r = body(c.call("move_elements", {"guids": ["W-1"], "vector": [1, 0, 0], "preview_token": p["preview_token"]}))
+    check("spent token on another tool: stale_preview", r.get("error_code") == "stale_preview", r)
+
+    p = body(c.call("set_property_values", dict(args, dry_run=True)))
+    c.call("archicad_command", {"command": "SetPropertyValuesOfElements", "tapir": True, "parameters": {"elementPropertyValues": [
+        {"elementId": {"guid": "W-1"}, "propertyId": {"guid": "P-ID"}, "propertyValue": {"value": "by someone else"}}]}})
+    r = body(c.call("set_property_values", dict(args, preview_token=p["preview_token"])))
+    v = body(c.call("get_property_values", {"guids": ["W-1"], "properties": ["General_ElementID"]}))
+    check("element changed since the preview: model_changed, nothing ran", r.get("reason") == "model_changed"
+          and v["rows"][0]["General_ElementID"] == "by someone else", r)
+    r = body(c.call("set_property_values", dict(args, preview_token="pv1:" + "a" * 64)))
+    check("unknown token: stale_preview unknown_token", r.get("reason") == "unknown_token", r)
+    r = body(c.call("set_property_values", dict({"rows": [{"property": "General_ElementID", "value": "A-101", "guid": "W-1"}]},
+                                                 preview_token=body(c.call("set_property_values", dict(args, dry_run=True)))["preview_token"])))
+    check("same arguments in another key order apply", r.get("applied_preview") is True, r)
+
+    p = body(c.call("move_elements", {"guids": ["W-2"], "vector": [1000, 0, 0], "dry_run": True}))
+    check("move dry run: position row in mm", p["changes"] == [{"id": "W-2", "category": "Wall", "field": "position", "before": [0.0, 0.0, 0.0],
+                                                               "after": [1000.0, 0.0, 0.0], "unit": "mm"}], p)
+    a = body(c.call("move_elements", {"guids": ["W-2"], "vector": [1000, 0, 0], "preview_token": p["preview_token"]}))
+    bb = body(c.call("get_bounding_boxes", {"guids": ["W-2"]}))
+    check("move apply: verified, moved", a["verify"]["outcome"] == "verified" and bb["rows"][0]["min"] == [1000.0, 0.0, 0.0], [a, bb])
+
+    n0 = undo_steps(c)["elements"]
+    p = body(c.call("create_columns", {"points": [[0, 0, 0], [5000, 0, 0]], "dry_run": True}))
+    check("create dry run: two provisional created rows, nothing created", [x["field"] for x in p["changes"]] == ["exists", "exists"]
+          and all(x["provisional"] and x["after"] is True for x in p["changes"]) and p["effects"]["created"] == 2
+          and undo_steps(c)["elements"] == n0, p)
+    a = body(c.call("create_columns", {"points": [[0, 0, 0], [5000, 0, 0]], "preview_token": p["preview_token"]}))
+    check("create apply: real GUIDs, verified", len(a["created"]) == 2 and a["verify"]["outcome"] == "verified"
+          and undo_steps(c)["elements"] == n0 + 2 and not any(x.get("provisional") for x in a["changes"]), a)
+
+    p = body(c.call("delete_elements", {"guids": ["S-1"], "dry_run": True}))
+    still = body(c.call("query_elements", {"type": "Slab", "detail": "count"}))["count"]
+    check("delete dry run: exists true -> false, still there", p["changes"] == [{"id": "S-1", "category": "Slab", "field": "exists", "before": True, "after": False}]
+          and still == 1, p)
+    a = body(c.call("delete_elements", {"guids": ["S-1"], "preview_token": p["preview_token"]}))
+    check("delete apply: gone, verified", a["verify"]["outcome"] == "verified" and body(c.call("query_elements", {"type": "Slab", "detail": "count"}))["count"] == 0, a)
+
+    p = body(c.call("set_element_details", {"rows": [{"guid": "W-1", "layer": "A-SLAB"}], "dry_run": True}))
+    check("details dry run: layer names", p["changes"][0]["field"] == "layer" and p["changes"][0]["before"] == "A-WALL" and p["changes"][0]["after"] == "A-SLAB", p)
+    a = body(c.call("set_element_details", {"rows": [{"guid": "W-1", "layer": "A-SLAB"}], "preview_token": p["preview_token"]}))
+    check("details apply: verified", a["verify"]["outcome"] == "verified", a)
+    p = body(c.call("set_classifications", {"rows": [{"guid": "W-1", "system": "ARCHICAD Classification", "item": "Wall"}], "dry_run": True}))
+    check("classification dry run: none -> Wall", p["changes"][0]["before"] is None and p["changes"][0]["after"] == "Wall", p)
+    a = body(c.call("set_classifications", {"rows": [{"guid": "W-1", "system": "ARCHICAD Classification", "item": "Wall"}], "preview_token": p["preview_token"]}))
+    check("classification apply: verified", a["verify"]["outcome"] == "verified", a)
+
+    rows = {"rows": [{"guid": "W-1", "property": "General_ElementID", "value": "B"}, {"guid": "LOCKED-1", "property": "General_ElementID", "value": "B"}]}
+    p = body(c.call("set_property_values", dict(rows, dry_run=True)))
+    check("not reserved element: can_apply false, no token, error listed", p.get("can_apply") is False and p.get("preview_token") is None
+          and any("reserved" in (e.get("message") or "") for e in p["errors"]), p)
+    v = body(c.call("get_property_values", {"guids": ["W-1"], "properties": ["General_ElementID"]}))
+    check("failed dry run rolled back", v["rows"][0]["General_ElementID"] == "A-101", v)
+
+    pause = os.path.join(appdata, "T3LabArchicad", "paused")
+    open(pause, "w").close()
+    try:
+        p = body(c.call("set_property_values", dict(args, dry_run=True)))
+        check("paused: a dry run still runs (it changes nothing)", p.get("can_apply") is True, p)
+        r = body(c.call("set_property_values", dict(args, preview_token=p["preview_token"])))
+        check("paused: apply refused", r.get("error_code") == "paused_by_user", r)
+    finally:
+        os.remove(pause)
+    c.close()
+
+
 def main():
     appdata = tempfile.mkdtemp(prefix="t3lab_ac_")
     env = dict(os.environ, APPDATA=appdata, T3LABARCHICAD_PORT_RANGE="49930-49932")
@@ -114,8 +224,19 @@ def main():
         r = c.call("set_element_details", {"rows": [{"guid": "W-1", "layer": "nope"}]})
         check("set_element_details: unknown layer refused", r.get("isError") and "list_layers" in r["content"][0]["text"], r)
         r = body(c.call("get_element_details", {"guids": ["W-1"]}))
-        check("get_element_details", r["rows"][0]["layerIndex"] == 1, r)
+        check("get_element_details: reads back the layer set above", r["rows"][0]["layerIndex"] == 2, r)
         check("select via Tapir", body(c.call("get_selection"))["rows"] == [{"guid": "W-1", "type": "Wall"}])
+
+        # review before apply with Tapir 1.2.0: not advertised, and dry_run / preview_token never reach Archicad
+        check("Tapir 1.2.0: no dry_run capability", st.get("capabilities") == [] and st["preview"]["available"] is False, st)
+        tools = {t["name"]: t for t in c.request("tools/list")["result"]["tools"]}
+        check("Tapir 1.2.0: tools/list has no preview arguments", "dry_run" not in tools["set_property_values"]["inputSchema"]["properties"], tools["set_property_values"])
+        r = body(c.call("set_property_values", {"rows": [{"guid": "W-2", "property": "General_ElementID", "value": "NO"}], "dry_run": True}))
+        check("Tapir 1.2.0: dry_run refused, nothing ran", r.get("error_code") == "dry_run_unsupported" and r.get("nothing_ran") and r.get("tapir") == "1.2.0", r)
+        r = body(c.call("set_property_values", {"rows": [{"guid": "W-2", "property": "General_ElementID", "value": "NO"}], "preview_token": "pv1:" + "0" * 64}))
+        check("Tapir 1.2.0: preview_token refused, nothing ran", r.get("error_code") == "dry_run_unsupported", r)
+        v = body(c.call("get_property_values", {"guids": ["W-2"], "properties": ["General_ElementID"]}))
+        check("Tapir 1.2.0: the value did not change", v["rows"][0]["General_ElementID"] == "ID-W-2", v)
 
         # the shared slot: a slow call in one bridge; another bridge with a 1 s wait gets archicad_busy
         slow = Client(env)
@@ -174,6 +295,11 @@ def main():
         check("no Tapir: tapir_missing with the install hint", r.get("error_code") == "tapir_missing" and "Tapir" in r.get("hint", ""), r)
         check("no Tapir: the official API tools still work", body(c.call("query_elements", {"detail": "count"})).get("count") == 3)
         c.close()
+    finally:
+        m.kill()
+    m = mock(49930, "--tapir=2.2.0", "--locked")
+    try:
+        preview_tests(env, appdata)
     finally:
         m.kill()
     print("ALL PASS" if not failed else "{} FAILED".format(len(failed)))
