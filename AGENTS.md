@@ -4,7 +4,7 @@
 |---|---|---|
 | Bridge (MCP stdio + tools) | `bridge/t3lab_archicad_bridge.py` | Standard library only, Python 3.8+, runs with `-I`. Tools are `@tool(...)` functions calling Archicad's JSON API (`ac`) or Tapir (`tapir`). Lengths mm in tools, metres on the wire (`MM`). |
 | Archicad slot | `Slot` in the bridge | One lock file for every bridge on the PC; `archicad_busy` (`nothing_ran`) past `--queue-wait`. |
-| Agent Bar | `bridge/t3lab_agent_bar.py` | Same file in all five T3Lab MCP repos. Pause / Resume for Archicad = `%APPDATA%\T3LabArchicad\paused`. |
+| Agent Bar | `bridge/t3lab_agent_bar.py`, `bridge/t3lab_mcp_settings.py` + `tests/test_settings.py` | Same file in all five T3Lab MCP repos. Pause / Resume for Archicad = `%APPDATA%\T3LabArchicad\paused`. |
 | Mock | `tests/mock_archicad.py` | JSON API + Tapir stand-in; add the commands a new tool uses. |
 
 Rules:
