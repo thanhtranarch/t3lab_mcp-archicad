@@ -19,6 +19,8 @@ jobs:
         run: python -I scripts/gen_tools_snapshot.py --check
       - name: Bridge smoke (mock Archicad JSON API + Tapir)
         run: python -I tests/smoke_bridge.py
+      - name: Review before apply (hash, tokens, fingerprint)
+        run: python -I tests/test_preview.py
       - name: Register MCP
         run: python -I tests/test_register.py
       - name: MCP Settings

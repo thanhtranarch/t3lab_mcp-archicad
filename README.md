@@ -29,22 +29,45 @@ Part of the T3Lab MCP family. All five share one bridge design, MCP Settings, th
 
 | App | Repository | How it reaches the app |
 |---|---|---|
-| Revit 2022–2027 | [t3lab_mcp-revit](https://github.com/thanhtranarch/t3lab_mcp-revit) | add-in |
-| AutoCAD and Civil 3D 2022–2027 | [t3lab_mcp-cad](https://github.com/thanhtranarch/t3lab_mcp-cad) | add-in |
-| SketchUp 2021–2026 | [t3lab_mcp-sketchup](https://github.com/thanhtranarch/t3lab_mcp-sketchup) | Ruby extension |
-| Archicad 25+ | **this repository** | Archicad's JSON API + Tapir |
-| Tekla Structures 2023–2026 | [t3lab_mcp-tekla](https://github.com/thanhtranarch/t3lab_mcp-tekla) | agent process (Tekla Open API) |
+| `get_status` | đọc | Archicad version, the open project, whether Tapir is installed, the selection count. Start here. |
+| `query_elements` | đọc | Elements of the project by type (Wall, Slab, Zone, Door...; omit for all) with optional property values. detail=count first on big projects. |
+| `get_selection` | đọc | The elements the user has selected (GUIDs and types). [Tapir] |
+| `list_properties` | đọc | Property names (built-in and user-defined) for get / set_property_values. |
+| `get_property_values` | đọc | Property values of elements (GUIDs) by property name. |
+| `set_property_values` | ghi | Write property values: rows of {guid, property, value}. Values are text, numbers or true/false as the property expects. |
+| `get_bounding_boxes` | đọc | 3D bounding boxes of elements in mm (min / max x, y, z). |
+| `get_classifications` | đọc | Classification systems of the project, and the classification of elements (GUIDs). |
+| `navigator_tree` | đọc | The Navigator: project map (stories, sections...), view map, layout book or publisher sets. |
+| `list_stories` | đọc | Stories: index, name, level in mm. [Tapir] |
+| `list_hotlinks` | đọc | Hotlinked modules and the files they come from (files Archicad reads in the background). [Tapir] |
+| `select_elements` | đọc | Add elements to or remove them from the user's selection. [Tapir] |
+| `highlight_elements` | đọc | Show elements in a colour on screen (no model change); empty list clears. [Tapir] |
+| `move_elements` | ghi | Move (or copy) elements by a vector in mm. [Tapir] |
+| `delete_elements` | ghi | Delete elements (GUIDs). One undo step in Archicad. [Tapir] |
+| `create_columns` | ghi | Columns at points [x, y, z] mm, with the default column settings. [Tapir] |
+| `create_slabs` | ghi | Slabs from polygons [[x, y], ...] mm at level mm, with the default slab settings. [Tapir] |
+| `publish_set` | ghi | Run a publisher set (PDF, DWG, IFC... as it is set up in Archicad). Writes files. [Tapir] |
+| `set_classifications` | ghi | Classify elements (writes or overwrites): rows of {guid, system (name, from get_classifications), item (the item id like Wall or a 2.1.3 code, or its name)}. |
+| `list_layers` | đọc | Layers: name, hidden, locked, wireframe, intersection group, attribute index. |
+| `get_element_details` | đọc | Details of elements: type, story (floor index), layer, draw order and the type's own data (wall begin / end, height...; metres become mm). [Tapir] |
+| `set_element_details` | ghi | Change elements' story (floor_index), layer (layer: name from list_layers) or draw order (draw_index 1-8): rows of {guid, floor_index?, layer?, draw_index?}. Overwrites what is given, keeps the rest. [Tapir] |
+| `archicad_command` | ghi | Run any Archicad JSON API command (API.*) or Tapir command (tapir=true) with its parameters. Prefer the dedicated tools. |
+| `t3lab_narrate` | đọc | Tell the user what you are doing: goal + tasks first, then step=N, done=true at the end. Shown on the T3Lab Agent Bar; changes nothing. |
+| `agent_cursors` | ghi | The T3Lab Agent Bar for Archicad: status, on (open the bar), pause (refuse AI changes). Only the user resumes. |
 
-## What AI apps can do
+| `list_archicad_instances` | đọc | Các Archicad đang chạy (port, version, Tapir). |
+| `switch_archicad_instance` | ghi | Chuyển các call sau sang Archicad khác. |
 
-- **Read:** elements by type with property values, the selection, properties, bounding boxes, classifications, the
-  Navigator (project map, view map, layout book, publisher sets), stories, layers, hotlinks, element details.
-- **Change:** property values, classifications, story / layer / draw order; move or copy, delete; create columns and slabs.
-- **On screen:** select elements for you, highlight elements in a colour (no model change).
-- **Publish:** run a publisher set (PDF, DWG, IFC… as set up in Archicad).
-- **Any command:** `archicad_command` runs any Archicad JSON API or Tapir command when no tool covers the job.
+## Xem trước khi áp dụng (review before apply)
 
-## Install
+Với **Tapir 2.2.0 trở lên**, bảy tool ghi (`set_property_values`, `set_classifications`, `set_element_details`,
+`move_elements`, `delete_elements`, `create_columns`, `create_slabs`) nhận `dry_run: true`: Archicad chạy thật rồi roll back
+(qua lệnh `ExecuteCommands` của Tapir), trả danh sách thay đổi và một `preview_token`; gọi lại với cùng tham số và token
+để áp dụng đúng thay đổi đó, **một bước Undo**, kèm kết quả kiểm tra (`verify`). `get_status` báo `capabilities: ["dry_run"]`
+khi có. Tapir cũ hơn: không quảng bá, và `dry_run` / `preview_token` bị từ chối (`dry_run_unsupported`) trước khi gửi gì
+tới Archicad. Chi tiết: `docs/review-before-apply.md`.
+
+## Cài đặt
 
 ```powershell
 git clone https://github.com/thanhtranarch/t3lab_mcp-archicad
@@ -231,6 +254,7 @@ Tests (no Archicad needed: `tests/mock_archicad.py` stands in for the JSON API a
 
 ```bash
 python -I tests/smoke_bridge.py
+python -I tests/test_preview.py
 python -I tests/test_register.py
 python -I tests/test_settings.py
 python -I scripts/gen_tools_snapshot.py --check
