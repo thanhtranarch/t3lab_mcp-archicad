@@ -213,7 +213,7 @@ Add these to the `args` of `t3lab-archicad-mcp` in an AI app's config, or set th
 
 | Option | Variable | What it does |
 |---|---|---|
-| `--tier=read` · `trusted` · `experimental` | `T3LABARCHICAD_TIER` | `read`: read tools only · `trusted`: also tools that change the model or write files · `experimental` (default): also `archicad_command`. A tool above the tier is hidden and refused (`tier_denied`) before it reaches Archicad |
+| `--tier=read` · `trusted` · `experimental` | `T3LABARCHICAD_TIER` | `read`: read tools only · `trusted` (default): also tools that change the model or write files · `experimental`: also `archicad_command`. A tool above the tier is hidden and refused (`tier_denied`) before it reaches Archicad |
 | `--deny=a,b` | `T3LABARCHICAD_DENY` | Turn some tools off for this AI app (`tool_denied`) |
 | `--agent=<name>` | `T3LABARCHICAD_AGENT` | Name shown on Agent Cursors and the Agent Bar (default: the AI app's name) |
 | `--lane=person` · `task` · `auto` | `T3LABARCHICAD_LANE` | Queue order (autonomous bots: `auto`). Order only, no rights |
