@@ -191,7 +191,7 @@ def main():
 
     c = Client(env)
     info = c.init()["result"]["serverInfo"]
-    check("initialize: t3lab-archicad-mcp 1.0.0", info == {"name": "t3lab-archicad-mcp", "title": "T3Lab Archicad", "version": "1.0.0"}, info)
+    check("initialize: t3lab-archicad-mcp 1.1.0", info == {"name": "t3lab-archicad-mcp", "title": "T3Lab Archicad", "version": "1.1.0"}, info)
     names = [t["name"] for t in c.request("tools/list")["result"]["tools"]]
     check("tools/list without Archicad, default tier trusted: set_property_values listed, archicad_command hidden", "query_elements" in names and "set_property_values" in names and "archicad_command" not in names and "list_archicad_instances" in names, names)
     check("down: archicad_not_running", body(c.call("get_status")).get("error_code") == "archicad_not_running")

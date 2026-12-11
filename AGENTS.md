@@ -12,5 +12,5 @@ Rules:
 - Gates (CI): `python -I scripts/gen_tools_snapshot.py --check`, `python -I tests/smoke_bridge.py`, `python -I tests/test_preview.py`, `python -I tests/test_register.py`, `python scripts/package.py`.
 - Error codes: `archicad_busy`, `paused_by_user`, `tapir_missing`, `tier_denied`, `tool_denied`, `archicad_not_running`, `timeout`, `bridge_error`, `stale_preview`, `dry_run_unsupported`. Keep them stable.
 - Review before apply (`docs/review-before-apply.md`): needs Tapir >= 2.2.0 (`ExecuteCommands` with `dryRun`). A tool gets `dry_run` / `preview_token` only through `PREVIEW_PLANS` (a plan made of commands `ExecuteCommands` accepts). Never send `dryRun` to Archicad outside that path: a command that does not know it would just run.
-- Shared across the T3Lab MCPs (change together): the activity block, `bridge/t3lab_agent_bar.py`, `docs/agent-cursors-ui.md`, the CLI words, the version (1.0.0 for every T3Lab MCP).
+- Shared across the T3Lab MCPs (change together): the activity block, `bridge/t3lab_agent_bar.py`, `docs/agent-cursors-ui.md`, the CLI words, the version (1.1.0 for every T3Lab MCP).
 - Nothing here is verified inside Archicad by CI. Say "NEEDS VERIFICATION in Archicad" for behaviour you could not run.
