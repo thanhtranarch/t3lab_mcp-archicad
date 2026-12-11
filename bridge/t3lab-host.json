@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "archicad",
+  "app": "Archicad",
+  "version": "1.0.0",
+  "transport": "mcp",
+  "wire": null,
+  "hostApi": {
+    "kind": "archicad-json",
+    "portMin": 19723,
+    "portMax": 19743
+  },
+  "dataDir": "T3LabArchicad",
+  "mcp": {
+    "serverName": "t3lab-archicad-mcp",
+    "agentEnv": "T3LABARCHICAD_AGENT",
+    "laneEnv": "T3LABARCHICAD_LANE",
+    "bridge": "bridge.py"
+  },
+  "documentArg": null,
+  "instanceArg": "archicad_port",
+  "executeTools": [
+    "archicad_command"
+  ]
+}

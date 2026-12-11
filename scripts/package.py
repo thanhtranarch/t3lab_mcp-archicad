@@ -2,7 +2,7 @@
 
     python scripts/package.py
 
-T3LabArchicad/bridge.py, t3lab_agent_bar.py, t3lab_mcp_settings.py, tools_snapshot.json, register_mcp.py + manifest.json {"name", "version", "bridge"}
+T3LabArchicad/bridge.py, t3lab_agent_bar.py, t3lab_mcp_settings.py, tools_snapshot.json, t3lab-host.json, register_mcp.py + manifest.json {"name", "version", "bridge"}
 (the same layout as T3LabCAD.zip / T3LabSketchUp.zip for T3Lab MCP Control). Standard library only.
 """
 import json
@@ -28,6 +28,7 @@ def build(out_dir=None):
         z.write(os.path.join(ROOT, "bridge", "t3lab_agent_bar.py"), "T3LabArchicad/t3lab_agent_bar.py")
         z.write(os.path.join(ROOT, "bridge", "t3lab_mcp_settings.py"), "T3LabArchicad/t3lab_mcp_settings.py")
         z.write(os.path.join(ROOT, "bridge", "tools_snapshot.json"), "T3LabArchicad/tools_snapshot.json")
+        z.write(os.path.join(ROOT, "bridge", "t3lab-host.json"), "T3LabArchicad/t3lab-host.json")   # host descriptor (T3Lab Harness)
         z.write(os.path.join(ROOT, "scripts", "register_mcp.py"), "T3LabArchicad/register_mcp.py")
         z.writestr("manifest.json", json.dumps({"name": "T3LabArchicad", "version": version(), "bridge": "T3LabArchicad/bridge.py"}, indent=2))
     return dest
