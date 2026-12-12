@@ -25,7 +25,7 @@ AI app ──stdio MCP──> bridge.py (%APPDATA%\T3LabArchicad) ──HTTP 127
 | Units | mm (Archicad's API uses metres: the bridge converts); elements by GUID |
 | Tools | 27, all in the bridge |
 
-Part of the T3Lab MCP family. All five share one bridge design, MCP Settings, the T3Lab Agent Bar and version 1.0.0:
+Part of the T3Lab MCP family. All five share one bridge design, MCP Settings, the T3Lab Agent Bar and version 1.1.0:
 
 | App | Repository | How it reaches the app |
 |---|---|---|
@@ -213,7 +213,7 @@ Add these to the `args` of `t3lab-archicad-mcp` in an AI app's config, or set th
 
 | Option | Variable | What it does |
 |---|---|---|
-| `--tier=read` · `trusted` · `experimental` | `T3LABARCHICAD_TIER` | `read`: read tools only · `trusted`: also tools that change the model or write files · `experimental` (default): also `archicad_command`. A tool above the tier is hidden and refused (`tier_denied`) before it reaches Archicad |
+| `--tier=read` · `trusted` · `experimental` | `T3LABARCHICAD_TIER` | `read`: read tools only · `trusted` (default): also tools that change the model or write files · `experimental`: also `archicad_command`. A tool above the tier is hidden and refused (`tier_denied`) before it reaches Archicad |
 | `--deny=a,b` | `T3LABARCHICAD_DENY` | Turn some tools off for this AI app (`tool_denied`) |
 | `--agent=<name>` | `T3LABARCHICAD_AGENT` | Name shown on Agent Cursors and the Agent Bar (default: the AI app's name) |
 | `--lane=person` · `task` · `auto` | `T3LABARCHICAD_LANE` | Queue order (autonomous bots: `auto`). Order only, no rights |
@@ -283,6 +283,7 @@ parameters follow the Tapir documentation and can differ between Tapir versions:
 
 | Version | Changes |
 |---|---|
+| 1.1.0 | Default tier `trusted`: `archicad_command` now needs tier `experimental` (a tier already saved in MCP Settings is kept). Review before apply through Tapir ExecuteCommands (`dry_run` / `preview_token`). Release workflow: a push to `main` no longer replaces the files of a version that is already published (run the workflow by hand for that). |
 | 1.0.0 | First release, version 1.0.0 for every T3Lab MCP (Revit, CAD, SketchUp, Archicad, Tekla): 27 tools on the JSON API + Tapir, one shared Archicad slot (`archicad_busy`), Pause on the T3Lab Agent Bar, MCP Settings. |
 
 ## License

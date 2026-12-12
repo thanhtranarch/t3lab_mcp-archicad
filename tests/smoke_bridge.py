@@ -81,7 +81,7 @@ def undo_steps(c):
 def preview_tests(env, appdata):
     """Review before apply with Tapir 2.2.0 (mock ExecuteCommands: runs, then rolls back on dryRun or a failure)."""
     import re
-    c = Client(env)
+    c = Client(env, "--tier=experimental")
     c.init()
     st = body(c.call("get_status"))
     check("Tapir 2.2.0: get_status capabilities dry_run", st.get("capabilities") == ["dry_run"] and st["preview"]["fidelity"] == "executed"
@@ -191,9 +191,9 @@ def main():
 
     c = Client(env)
     info = c.init()["result"]["serverInfo"]
-    check("initialize: t3lab-archicad-mcp 1.0.0", info == {"name": "t3lab-archicad-mcp", "title": "T3Lab Archicad", "version": "1.0.0"}, info)
+    check("initialize: t3lab-archicad-mcp 1.1.0", info == {"name": "t3lab-archicad-mcp", "title": "T3Lab Archicad", "version": "1.1.0"}, info)
     names = [t["name"] for t in c.request("tools/list")["result"]["tools"]]
-    check("tools/list without Archicad", "query_elements" in names and "archicad_command" in names and "list_archicad_instances" in names, names)
+    check("tools/list without Archicad, default tier trusted: set_property_values listed, archicad_command hidden", "query_elements" in names and "set_property_values" in names and "archicad_command" not in names and "list_archicad_instances" in names, names)
     check("down: archicad_not_running", body(c.call("get_status")).get("error_code") == "archicad_not_running")
     c.close()
 
@@ -239,7 +239,7 @@ def main():
         check("Tapir 1.2.0: the value did not change", v["rows"][0]["General_ElementID"] == "ID-W-2", v)
 
         # the shared slot: a slow call in one bridge; another bridge with a 1 s wait gets archicad_busy
-        slow = Client(env)
+        slow = Client(env, "--tier=experimental")
         slow.init("cursor")
         quick = Client(env, "--queue-wait=1")
         quick.init("codex")
