@@ -52,3 +52,22 @@ jobs:
           else
             gh release create "$tag" dist/T3LabArchicad.zip --target "$GITHUB_SHA" --title "T3LabArchicad $version" --notes "Archicad 25+ through its JSON API (Tapir add-on recommended). Installed by T3Lab MCP Control (Connect) or scripts/install.ps1."
           fi
+
+  python-on-windows-arm:
+    # Windows on ARM (Windows 11 ARM64): the bridge, MCP Settings, the Agent Bar and the client registration on a native
+    # ARM64 Python. The add-in or agent stays x64 like Archicad (Windows runs both under emulation); no Archicad here to load it.
+    runs-on: windows-11-arm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: arm64
+      - name: Python is ARM64
+        run: python -c "import platform, sys; print(sys.version, platform.machine()); sys.exit(platform.machine().upper() != 'ARM64')"
+      - name: Bridge smoke (mock Archicad)
+        run: python -I tests/smoke_bridge.py
+      - name: Register MCP
+        run: python -I tests/test_register.py
+      - name: MCP Settings, theme, Agent Bar colours
+        run: python -I tests/test_settings.py
