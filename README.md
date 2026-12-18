@@ -25,7 +25,7 @@ AI app ──stdio MCP──> bridge.py (%APPDATA%\T3LabArchicad) ──HTTP 127
 | Units | mm (Archicad's API uses metres: the bridge converts); elements by GUID |
 | Tools | 27, all in the bridge |
 
-Part of the T3Lab MCP family. All five share one bridge design, MCP Connection, the T3Lab Agent Bar and version 1.2.3:
+Part of the T3Lab MCP family. All five share one bridge design, MCP Connection, the T3Lab Agent Bar and version 1.2.4:
 
 | App | Repository | How it reaches the app |
 |---|---|---|
@@ -298,6 +298,7 @@ parameters follow the Tapir documentation and can differ between Tapir versions:
 | 1.2.1 | Agent Cursors bar keeps its buttons when made smaller; titles shown once (caption only); a theme picked in MCP Connection applies and saves at once, and the in-app bars follow it; new T3Lab caption icon; MCP Connection is one layer (cards only). |
 | 1.2.2 | The full "Agent Cursors" heading is back beside the T3Lab wordmark in the Agent Bar (Archicad, Tekla) and the SketchUp bar (the AutoCAD palette keeps it in the caption only); the Revit Agent Cursors card has a 1 px edge and a soft shadow again. |
 | 1.2.3 | Rounded buttons are drawn smooth (no jagged corners) in MCP Connection and the Agent Bar; new ribbon / toolbar icons in ink + T3Lab orange (Agent Cursors, MCP Connection, Update), light and night sets. |
+| 1.2.4 | **Update** works without closing the app: press Update, then reopen the app (AutoCAD: the loader is named after its build, so the new one is copied next to the locked one; Revit: the locked loader is renamed aside). Update remembers the installed build, so a release rebuilt under the same version is offered again. Agent Bar buttons and heading show their icons. |
 | 1.1.0 | Default tier `trusted`: `archicad_command` now needs tier `experimental` (a tier already saved in MCP Connection is kept). Review before apply through Tapir ExecuteCommands (`dry_run` / `preview_token`). Release workflow: a push to `main` no longer replaces the files of a version that is already published (run the workflow by hand for that). |
 | 1.0.0 | First release, version 1.0.0 for every T3Lab MCP (Revit, CAD, SketchUp, Archicad, Tekla): 27 tools on the JSON API + Tapir, one shared Archicad slot (`archicad_busy`), Pause on the T3Lab Agent Bar, MCP Settings. |
 

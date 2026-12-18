@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "archicad",
   "app": "Archicad",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "transport": "mcp",
   "wire": null,
   "hostApi": {
