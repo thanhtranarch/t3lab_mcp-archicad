@@ -1,5 +1,8 @@
 # AGENTS.md — T3Lab Archicad MCP
 
+**This repository moved to [t3lab_mcp](https://github.com/thanhtranarch/t3lab_mcp) (`hosts/archicad`): change the code there, not here.** Only the last release
+(`.github/workflows/last-release.yml`) is kept here, for copies up to 1.2.4 that still ask this repository for updates.
+
 | Part | Path | Notes |
 |---|---|---|
 | Bridge (MCP stdio + tools) | `bridge/t3lab_archicad_bridge.py` | Standard library only, Python 3.8+, runs with `-I`. Tools are `@tool(...)` functions calling Archicad's JSON API (`ac`) or Tapir (`tapir`). Lengths mm in tools, metres on the wire (`MM`). |

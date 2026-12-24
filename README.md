@@ -1,5 +1,14 @@
 # T3Lab Archicad MCP
 
+> [!IMPORTANT]
+> **This repository moved to [t3lab_mcp](https://github.com/thanhtranarch/t3lab_mcp), folder [`hosts/archicad`](https://github.com/thanhtranarch/t3lab_mcp/tree/main/hosts/archicad).** 1.3.0 is the last
+> release here; new versions, issues and pull requests are there. An installed 1.2.4 gets 1.3.0 with its **Update** button.
+> New install, every T3Lab MCP at once, in PowerShell:
+>
+> ```powershell
+> irm https://github.com/thanhtranarch/t3lab_mcp/releases/latest/download/install.ps1 | iex
+> ```
+
 An MCP server that lets **Claude Desktop, Claude Code, Codex (ChatGPT), Cursor, VS Code Copilot, Gemini CLI, Antigravity
 and Windsurf** work with **the project open in Archicad**. **Pause** on the T3Lab Agent Bar stops every change.
 
